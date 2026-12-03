@@ -1989,6 +1989,61 @@ known past occurrence date, same input shape as every prior pass):
   deliberately wrote far less than it matched, per the new
   confirmed-only-writes rule above.
 
+**Needs Date, Dec 3 2026 approved-writes pass.** Follows the Nov-23 clear-cut-only
+pass (3 events written, two review CSVs handed to Greg — 164 `estimated`-
+confidence rows and 59 month-mentioned-unresolved rows) that he triaged into a
+Google Sheet. On 2026-12-03 Greg reviewed the sheet and gave the go-ahead:
+"Execute your plan on the rest. I'll check the 15 now" — every row marked
+Approve or Reject in the sheet is approved as marked; the 15 rows marked "Needs
+your eyes" are Greg's to review personally and were left untouched.
+
+Three groups, matching the sheet's triage:
+
+- **Task A — 111 rows marked Approve**, each carrying a proposed 2027 date and
+  recurrence rule. Before writing, re-applied the same guard as the Nov-23
+  pass: read every one of the 111 events' own `notes`/`research_log` rather
+  than trusting the sheet label alone, and independently re-verified (a
+  day-by-day date-math scan) that each proposed date really is the next
+  occurrence of its rule after today. **10 of 111 held back** — in each case
+  the event's own research history contradicts treating it as an established
+  recurring program (a stated one-off, an unconfirmed "first annual" event, a
+  venue's first-ever season, or a renamed/possibly-defunct listing): Clermont
+  Celebrates, Concert in the Park (Middleburg Heights), Copper Country Music
+  Fest, Friday in the Forest, FromOhio Music Festival, Great Lakes Rockabilly
+  Road Trip Music Festival, Hocking Hills Country Fest – Veterans Benefit
+  Concert, Mural Madness Concert in the Park, Painesville Amphitheater Summer
+  Concert Series, and Sounds of Summer Concert — listed for Greg with
+  individual reasons rather than written. **101/111 written**, each as its
+  own transaction: `recurrence_rule` set, one `event_occurrences` row
+  inserted at `estimated` confidence for the proposed 2027 date, and
+  `research_log` prefixed `[Needs Date backfill, 2026-12-03] <reason> ->
+  recurrence_rule set (...), next occurrence <date>.` `created_at` left
+  untouched throughout.
+- **Task B — 71 rows marked Reject.** No `recurrence_rule` or
+  `event_occurrences` write for any of them — each just gets `research_log`
+  prefixed `[Needs Date review 2026-12-03] Rejected - <reason>` so future
+  Needs Date passes skip them instead of re-proposing the same date. Five of
+  the 71 reasons trace the originally-proposed date to a "Created from
+  Candidates cleanup Nov 2026" note rather than real event timing — not real
+  event-timing signal. One, Levitt AMP Earlham Music Series, is worth
+  flagging separately from a flat rejection: its own routing thread points to
+  summer 2027, so it reads as a better candidate for a targeted May–Oct
+  estimate re-run than a permanent reject.
+- **Task C — 41 rows, zero writes.** 26 "month-mentioned, approved to stay in
+  backlog" events confirmed untouched (no action needed yet). 15 rows marked
+  "Needs your eyes" confirmed completely untouched — Greg is reviewing those
+  himself; this pass did no more than verify they still carry no Dec-3-dated
+  `research_log` entry.
+
+All 182 event_ids across Task A and Task B (111 + 71) matched a real row in
+`events` — **zero failed to match.**
+
+**Needs Date backlog: 574 (end of Nov-24 pass) → 751 now.** Looks like a
+regression but isn't: 263 of the 751 current backlog rows were created after
+2026-11-24 — new finds from Discovery/Refresh runs in the intervening ten
+days — which alone more than offsets today's 101 Task A closures. This pass
+only ever removes backlog rows (via Task A's writes); it added none.
+
 ## 13. Financial reporting — Ridge's revenue tracker
 
 A separate initiative from the outreach engines above, started when Greg
