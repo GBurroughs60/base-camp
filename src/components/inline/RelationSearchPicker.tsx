@@ -30,14 +30,28 @@ const RELATED_LABEL: Record<SearchTable, string> = {
 // and inside quick-create forms (e.g. picking/creating a Play's venue)
 // where there's no parent record id to write to yet -- either way this
 // component only ever resolves to a chosen {id, label} via onSelect.
+// Free-text fields already captured elsewhere (e.g. a /book offer's own
+// venue_name/city/state/address on the play, before it's linked to a real
+// companies row) -- used to seed the search box and the create-new-venue
+// form so reviewing an offer doesn't mean retyping what's already sitting
+// right there on the record. Only ever meaningful for table==="companies".
+export type RelationPrefill = {
+  name?: string | null;
+  city?: string | null;
+  state?: string | null;
+  address?: string | null;
+};
+
 export default function RelationSearchPicker({
   table,
   onSelect,
+  prefill,
 }: {
   table: SearchTable;
   onSelect: (id: string, label: string) => void;
+  prefill?: RelationPrefill;
 }) {
-  const [query, setQuery] = useState("");
+  const [query, setQuery] = useState(prefill?.name?.trim() ?? "");
   const [results, setResults] = useState<
     { id: string; label: string; sublabel: string | null }[]
   >([]);
@@ -45,19 +59,27 @@ export default function RelationSearchPicker({
   const [showCreate, setShowCreate] = useState(false);
   const [creating, setCreating] = useState(false);
   const [createError, setCreateError] = useState<string | null>(null);
-  const [newName, setNewName] = useState("");
+  const [newName, setNewName] = useState(prefill?.name?.trim() ?? "");
   const [newEmail, setNewEmail] = useState("");
   const [newPhone, setNewPhone] = useState("");
   const [newType, setNewType] = useState("venue");
-  const [newCity, setNewCity] = useState("");
-  const [newState, setNewState] = useState("");
+  const [newCity, setNewCity] = useState(prefill?.city ?? "");
+  const [newState, setNewState] = useState(prefill?.state ?? "");
   const [newWebsite, setNewWebsite] = useState("");
+  const [noWebsite, setNoWebsite] = useState(false);
+  const [newAddress, setNewAddress] = useState(prefill?.address ?? "");
   const [fuzzyMatches, setFuzzyMatches] = useState<CompanyFuzzyMatch[]>([]);
   const inputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
+    // Select rather than just focus when prefilled -- the name is almost
+    // never exactly what should be searched/created verbatim (the raw
+    // /book text tends to run long, e.g. "The Gallery Ballroom at Cape
+    // Fear Winery"), so the admin can immediately narrow or retype instead
+    // of needing to clear it first.
     inputRef.current?.focus();
-  }, []);
+    if (prefill?.name) inputRef.current?.select();
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     let cancelled = false;
@@ -108,9 +130,11 @@ export default function RelationSearchPicker({
     }
     // Website drives domain-based candidate matching in the weekly scan --
     // a venue/company created without one is invisible to that matching,
-    // so it's required here rather than left optional like city/state.
-    if (table === "companies" && !newWebsite.trim()) {
-      setCreateError("Website is required");
+    // so it's required here rather than left optional like city/state --
+    // unless the admin has explicitly flagged it as having none (private
+    // residences, one-off locations: see the "No website" checkbox below).
+    if (table === "companies" && !newWebsite.trim() && !noWebsite) {
+      setCreateError("Website is required (or check \"No website\" below)");
       return;
     }
     setCreating(true);
@@ -126,6 +150,7 @@ export default function RelationSearchPicker({
               state: newState || null,
               email: newEmail || null,
               website: newWebsite || null,
+              address: newAddress || null,
             }
           : { name: newName };
 
@@ -247,8 +272,21 @@ export default function RelationSearchPicker({
                 value={newWebsite}
                 onChange={(e) => setNewWebsite(e.target.value)}
                 placeholder="Website"
-                className="w-full rounded border border-black/15 dark:border-white/15 bg-white dark:bg-neutral-900 px-2 py-1 text-sm outline-none focus:border-ridge-orange"
+                disabled={noWebsite}
+                className="w-full rounded border border-black/15 dark:border-white/15 bg-white dark:bg-neutral-900 px-2 py-1 text-sm outline-none focus:border-ridge-orange disabled:opacity-40"
               />
+              <label className="flex items-center gap-1.5 text-xs text-black/50 dark:text-white/50 -mt-1">
+                <input
+                  type="checkbox"
+                  checked={noWebsite}
+                  onChange={(e) => {
+                    setNoWebsite(e.target.checked);
+                    if (e.target.checked) setNewWebsite("");
+                  }}
+                  className="rounded border-black/30 dark:border-white/30"
+                />
+                No website (private venue / one-off location)
+              </label>
               <div className="flex gap-2">
                 <input
                   value={newCity}
@@ -263,6 +301,12 @@ export default function RelationSearchPicker({
                   className="w-1/2 rounded border border-black/15 dark:border-white/15 bg-white dark:bg-neutral-900 px-2 py-1 text-sm outline-none focus:border-ridge-orange"
                 />
               </div>
+              <input
+                value={newAddress}
+                onChange={(e) => setNewAddress(e.target.value)}
+                placeholder="Street address (optional)"
+                className="w-full rounded border border-black/15 dark:border-white/15 bg-white dark:bg-neutral-900 px-2 py-1 text-sm outline-none focus:border-ridge-orange"
+              />
             </>
           )}
           {table === "companies" && fuzzyMatches.length > 0 && (

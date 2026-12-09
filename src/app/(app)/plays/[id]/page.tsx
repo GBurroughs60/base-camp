@@ -232,6 +232,12 @@ export default async function PlayDetailPage({
               value={venue ? { id: venue.id, label: venue.name } : null}
               placeholder="No linked venue record"
               className="font-medium"
+              prefill={{
+                name: play.venue_name,
+                city: play.city,
+                state: play.state,
+                address: play.address,
+              }}
             />
             {venue ? (
               <div className="text-black/60 dark:text-white/60">

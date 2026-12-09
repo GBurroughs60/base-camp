@@ -8,7 +8,7 @@ import {
   type TableName,
   type SearchTable,
 } from "@/app/actions/records";
-import RelationSearchPicker from "./RelationSearchPicker";
+import RelationSearchPicker, { type RelationPrefill } from "./RelationSearchPicker";
 import { ChevronIcon } from "./icons";
 
 const HREF_BASE: Record<SearchTable, string> = {
@@ -26,6 +26,7 @@ export default function InlineRelationField({
   placeholder,
   className,
   confirmSwitch,
+  prefill,
 }: {
   table: TableName;
   id: string;
@@ -39,6 +40,11 @@ export default function InlineRelationField({
    * accidentally reassigning the "primary" record should take more than one
    * click. */
   confirmSwitch?: boolean;
+  /** Free-text fields already captured on this same record (e.g. a play's
+   * own venue_name/city/state/address before it's linked) -- seeds the
+   * search box and create-new form so linking/creating doesn't mean
+   * retyping what's already sitting right there. See RelationSearchPicker. */
+  prefill?: RelationPrefill;
 }) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
@@ -141,7 +147,11 @@ export default function InlineRelationField({
             </div>
           ) : (
             <>
-              <RelationSearchPicker table={relatedTable} onSelect={handleSelect} />
+              <RelationSearchPicker
+                table={relatedTable}
+                onSelect={handleSelect}
+                prefill={prefill}
+              />
               {current && (
                 <button
                   onClick={handleClear}
