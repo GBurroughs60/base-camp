@@ -151,6 +151,7 @@ export default function RelationSearchPicker({
               email: newEmail || null,
               website: newWebsite || null,
               address: newAddress || null,
+              no_website: noWebsite,
             }
           : { name: newName };
 

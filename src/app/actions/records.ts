@@ -472,6 +472,17 @@ export async function createRecord(
   const data = pickAllowed(table, rawData);
 
   for (const field of REQUIRED_ON_CREATE[table]) {
+    // Companies' website requirement has one deliberate, explicit escape
+    // hatch: a private venue/one-off location genuinely has none, and both
+    // quick-create UIs (RelationSearchPicker's "No website" checkbox,
+    // NewPlayModal's private-show venue slot) let the admin say so. That
+    // intent has to travel with the call since it isn't a real companies
+    // column -- rawData (pre pickAllowed) carries it as `no_website: true`
+    // and it's never written to the row. Any other caller that doesn't
+    // pass it still gets the required-field enforcement untouched.
+    if (table === "companies" && field === "website" && rawData.no_website === true) {
+      continue;
+    }
     const v = data[field];
     if (v === undefined || v === null || (typeof v === "string" && !v.trim())) {
       return { ok: false, error: `${field.replace("_", " ")} is required` };

@@ -133,6 +133,7 @@ function PickerSlot({
               state: newState || null,
               email: newEmail || null,
               website: newWebsite || null,
+              no_website: !websiteRequired,
             }
           : { name: newName };
 
